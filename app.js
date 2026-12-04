@@ -39,7 +39,11 @@ $('progress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=N
 document.querySelectorAll('[data-library]').forEach(b=>b.addEventListener('click',()=>{state.libraryFilter=b.dataset.library;document.querySelectorAll('[data-library]').forEach(x=>x.classList.toggle('active',x===b));renderLibrary()}));
 let lastResults=[];
 const JAMENDO_TEST_CLIENT_ID = '709fa152';
-function getJamendoClientId(){return (localStorage.getItem('zanify_jamendo_client_id') || $('jamendoClientId')?.value || JAMENDO_TEST_CLIENT_ID).trim()}
+function getJamendoClientId(){
+  const input = $('jamendoClientId')?.value?.trim();
+  const saved = localStorage.getItem('zanify_jamendo_client_id')?.trim();
+  return input || saved || JAMENDO_TEST_CLIENT_ID;
+}
 function initJamendoSettings(){
   const saved=localStorage.getItem('zanify_jamendo_client_id');
   if($('jamendoClientId')) $('jamendoClientId').value=saved || JAMENDO_TEST_CLIENT_ID;
@@ -50,26 +54,68 @@ function initJamendoSettings(){
     toast('Client ID tersimpan di perangkat ini.');
   });
 }
+function jamendoJsonp(url, timeoutMs=12000){
+  return new Promise((resolve,reject)=>{
+    const callbackName='zanifyJamendo_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    const script=document.createElement('script');
+    let finished=false;
+    const timer=setTimeout(()=>finish(new Error('Waktu koneksi Jamendo habis.')),timeoutMs);
+    function finish(error,data){
+      if(finished)return;
+      finished=true;clearTimeout(timer);
+      try{delete window[callbackName]}catch(_){window[callbackName]=undefined}
+      script.remove();
+      if(error)reject(error);else resolve(data);
+    }
+    window[callbackName]=(data)=>finish(null,data);
+    script.onerror=()=>finish(new Error('Koneksi ke API Jamendo ditolak atau gagal.'));
+    script.src=url+'&callback='+encodeURIComponent(callbackName);
+    document.head.appendChild(script);
+  });
+}
+async function requestJamendo(url){
+  // Try normal fetch first. JSONP is a fallback for browsers/networks that block CORS.
+  try{
+    const response=await fetch(url,{method:'GET',mode:'cors',cache:'no-store'});
+    if(!response.ok)throw new Error('Server Jamendo merespons HTTP '+response.status+'.');
+    return await response.json();
+  }catch(fetchError){
+    try{return await jamendoJsonp(url)}
+    catch(jsonpError){
+      if(fetchError instanceof TypeError)throw new Error('Browser tidak dapat terhubung ke Jamendo. Periksa internet atau coba lagi beberapa saat.');
+      throw jsonpError;
+    }
+  }
+}
 async function searchMusic(term){
-  if(!term.trim())return;
+  const query=String(term||'').trim();
+  if(!query)return;
   showView('search');
-  $('searchTitle').textContent=`Hasil untuk “${term}”`;
+  $('searchTitle').textContent=`Hasil untuk “${query}”`;
   $('searchResults').innerHTML='<div class="empty-state">Sedang mencari katalog Jamendo…</div>';
   const clientId=getJamendoClientId();
   try{
     const params=new URLSearchParams({
-      client_id:clientId,format:'json',limit:'30',search:term,
-      include:'licenses',audioformat:'mp32',type:'single albumtrack'
+      client_id:clientId,
+      format:'json',
+      limit:'30',
+      search:query,
+      audioformat:'mp32',
+      imagesize:'300',
+      include:'licenses'
     });
-    const response=await fetch(`https://api.jamendo.com/v3.0/tracks/?${params.toString()}`);
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
-    const data=await response.json();
-    if(data.headers?.status==='failed')throw new Error(data.headers.error_message||'API request failed');
-    lastResults=(data.results||[]).filter(x=>x.audio).map(x=>({
+    const apiUrl='https://api.jamendo.com/v3.0/tracks/?'+params.toString();
+    const data=await requestJamendo(apiUrl);
+    if(data?.headers?.status==='failed'){
+      const apiMessage=data.headers.error_message||'Jamendo menolak permintaan.';
+      throw new Error(apiMessage);
+    }
+    if(!Array.isArray(data?.results))throw new Error('Format jawaban Jamendo tidak dikenali.');
+    lastResults=data.results.filter(x=>x.audio).map(x=>({
       id:'jamendo-'+x.id,
       jamendoId:x.id,
-      title:x.name,
-      artist:x.artist_name,
+      title:x.name||'Tanpa judul',
+      artist:x.artist_name||'Artis tidak diketahui',
       album:x.album_name||'Single',
       url:x.audio,
       artwork:x.album_image||x.image||'',
@@ -80,11 +126,12 @@ async function searchMusic(term){
     }));
     lastResults.forEach(addTrack);
     renderSearchResults(lastResults);
-    if(!lastResults.length)toast('Tidak ada trek streaming yang cocok. Coba kata kunci lain.');
+    if(!lastResults.length)toast('Tidak ada trek yang cocok. Coba kata kunci lain.');
   }catch(err){
-    console.error(err);
-    $('searchResults').innerHTML='<div class="empty-state">Pencarian gagal. Periksa koneksi dan Client ID Jamendo, lalu coba lagi.</div>';
-    toast('Jamendo tidak dapat dihubungi. Periksa Client ID dan internet.');
+    console.error('Zanify Jamendo search error:',err);
+    const detail=err?.message||'Kesalahan tidak diketahui.';
+    $('searchResults').innerHTML=`<div class="empty-state">Pencarian Jamendo gagal: ${escapeHtml(detail)}<br><small>Periksa Client ID, koneksi internet, lalu coba lagi.</small></div>`;
+    toast('Pencarian musik gagal: '+detail);
   }
 }
 function renderSearchResults(results){
