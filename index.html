@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101510">
+  <title>Zanify Music — Your sound, your space</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Zanify Music home">
+        <span class="brand-mark">♫</span><span>Zanify<span class="brand-light"> Music</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <button class="nav-link active" data-view="home"><span>⌂</span> Home</button>
+        <button class="nav-link" data-view="search"><span>⌕</span> Search</button>
+        <button class="nav-link" data-view="library"><span>▤</span> Your Library</button>
+      </nav>
+      <div class="side-divider"></div>
+      <div class="side-heading">KOLEKSI KAMU</div>
+      <button class="side-action" id="createPlaylist"><span class="plus-box">＋</span> Buat playlist</button>
+      <button class="side-action" data-view="liked"><span class="liked-box">♥</span> Lagu Disukai</button>
+      <div class="sidebar-note">
+        <div class="note-icon">♫</div>
+        <strong>Musikmu, caramu.</strong>
+        <p>Tambahkan file audio sendiri atau temukan preview musik lewat pencarian.</p>
+      </div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Siap memutar musik</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="top-controls">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Buka menu">☰</button>
+          <button class="round-arrow" id="backButton" aria-label="Kembali">‹</button>
+          <button class="round-arrow" id="forwardButton" aria-label="Maju">›</button>
+        </div>
+        <div class="top-actions">
+          <button class="upgrade-pill" id="uploadShortcut">＋ Tambah musik</button>
+          <div class="avatar">Z</div>
+        </div>
+      </header>
+
+      <section class="content" id="homeView">
+        <div class="welcome-row">
+          <div><p class="eyebrow">MUSIC FOR YOUR MOMENT</p><h1>Selamat datang di <span>Zanify.</span></h1><p class="subheading">Temukan irama yang cocok untuk harimu.</p></div>
+          <div class="sound-orb"><span>♫</span></div>
+        </div>
+        <div class="quick-grid" id="quickGrid">
+          <button class="quick-card" data-view="liked"><span class="quick-heart">♥</span><strong>Lagu Disukai</strong></button>
+          <button class="quick-card" data-view="library"><span class="quick-folder">▤</span><strong>Musik Saya</strong></button>
+          <button class="quick-card" id="quickUpload"><span class="quick-plus">＋</span><strong>Tambah Lagu</strong></button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">MULAI DARI SINI</p><h2>Jelajahi musik</h2></div><button class="text-button" data-view="search">Lihat semua</button></div>
+        <div class="feature-banner">
+          <div class="banner-copy"><span class="banner-tag">MUSIC DISCOVERY</span><h2>Ada lagu untuk<br>setiap suasana.</h2><p>Cari artis atau judul lagu untuk mendengarkan preview musik.</p><button class="primary-button" data-view="search">Cari musik <span>→</span></button></div>
+          <div class="banner-art"><div class="vinyl"><div class="vinyl-center">Z</div></div><span class="art-note note-one">♫</span><span class="art-note note-two">♪</span></div>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">PUTAR LAGI</p><h2>Baru diputar</h2></div></div>
+        <div class="track-list" id="recentList"><div class="empty-state compact">Belum ada lagu diputar. Pilih musik untuk memulai.</div></div>
+      </section>
+
+      <section class="content hidden" id="searchView">
+        <p class="eyebrow">TEMUKAN SUARA BARU</p><h1 class="page-title">Cari musik</h1>
+        <form class="search-form" id="searchForm"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari judul lagu atau nama artis..." autocomplete="off"><button type="submit">Cari</button></form>
+        <div class="jamendo-setup">
+          <label for="jamendoClientId">Jamendo Client ID</label>
+          <input id="jamendoClientId" type="text" placeholder="Masukkan Client ID Jamendo" autocomplete="off">
+          <button id="saveClientId" type="button">Simpan</button>
+          <small>Gunakan Client ID milikmu. ID uji coba resmi: 709fa152 (khusus testing read API).</small>
+        </div>
+        <p class="helper-text">Cari dan putar trek penuh yang tersedia untuk streaming melalui katalog Jamendo. Ketersediaan dan lisensi mengikuti ketentuan masing-masing trek.</p>
+        <div class="section-heading search-results-heading"><div><p class="eyebrow">HASIL PENCARIAN</p><h2 id="searchTitle">Lagu populer</h2></div></div>
+        <div class="track-list" id="searchResults"><div class="empty-state">Ketik nama lagu atau artis di kolom pencarian.</div></div>
+      </section>
+
+      <section class="content hidden" id="libraryView">
+        <p class="eyebrow">KOLEKSI PRIBADI</p><h1 class="page-title">Your Library</h1>
+        <div class="library-tabs"><button class="tab active" data-library="all">Semua</button><button class="tab" data-library="uploads">File saya</button><button class="tab" data-library="api">Dari pencarian</button></div>
+        <div class="track-list" id="libraryList"><div class="empty-state">Musik yang kamu tambahkan akan muncul di sini.</div></div>
+      </section>
+
+      <section class="content hidden" id="likedView">
+        <div class="liked-hero"><div class="liked-art">♥</div><div><p class="eyebrow">PLAYLIST</p><h1>Lagu Disukai</h1><p id="likedCount">0 lagu tersimpan</p></div></div>
+        <div class="track-list" id="likedList"><div class="empty-state">Tekan ikon hati pada lagu untuk menyimpannya di sini.</div></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="player">
+    <div class="now-playing">
+      <div class="mini-cover" id="playerCover">♫</div>
+      <div class="now-meta"><strong id="playerTitle">Belum ada lagu</strong><span id="playerArtist">Pilih lagu untuk diputar</span></div>
+      <button class="like-button" id="playerLike" aria-label="Sukai lagu">♡</button>
+    </div>
+    <div class="player-center">
+      <div class="player-buttons">
+        <button class="player-control subtle" id="shuffleButton" title="Acak">⤨</button>
+        <button class="player-control" id="prevButton" title="Sebelumnya">|‹</button>
+        <button class="play-button" id="playButton" title="Putar">▶</button>
+        <button class="player-control" id="nextButton" title="Berikutnya">›|</button>
+        <button class="player-control subtle" id="repeatButton" title="Ulangi">↻</button>
+      </div>
+      <div class="progress-row"><span id="currentTime">0:00</span><input type="range" id="progress" min="0" max="1000" value="0" aria-label="Posisi lagu"><span id="duration">0:00</span></div>
+    </div>
+    <div class="player-extra"><span>◖</span><input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"><button class="icon-button" id="muteButton" title="Mute">♪</button></div>
+  </footer>
+
+  <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden>
+  <audio id="audio" preload="metadata"></audio>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
